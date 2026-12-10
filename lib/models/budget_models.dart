@@ -75,6 +75,33 @@ class BudgetTransaction {
 
   //getter do glownej kategorii
   MainCategory get mainCategory => subCategory.mainCategory;
+
+  // Zamienia obiekt transakcji na Mapę (JSON) do zapisu w pamięci telefonu
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'price': price,
+      'subCategory': subCategory
+          .name, // Zapisujemy techniczną nazwę enuma (np. 'groceries')
+      'date': date.toIso8601String(), // Zamieniamy datę na uniwersalny tekst
+    };
+  }
+
+  // Odtwarza obiekt transakcji z zapisanej Mapy (JSON)
+  factory BudgetTransaction.fromJson(Map<String, dynamic> json) {
+    return BudgetTransaction(
+      id: json['id'],
+      title: json['title'],
+      price: (json['price'] as num).toDouble(),
+      subCategory: SubCategory.values.firstWhere(
+        (e) => e.name == json['subCategory'],
+        orElse: () => SubCategory
+            .groceries, // Zabezpieczenie na wypadek zmiany nazw kategorii
+      ),
+      date: DateTime.parse(json['date']),
+    );
+  }
 }
 
 //Miesięczny budżet
@@ -142,5 +169,29 @@ class MonthlyBudget {
       totals[t.subCategory] = (totals[t.subCategory] ?? 0.0) + t.price; //dolicza sume transakcji do danej podkategorii a jesli jej nie bylo dodaje pierwsa do 0
     }
     return totals;
+  }
+
+  // Zamienia cały miesięczny budżet (wraz z transakcjami) na Mapę (JSON)
+  Map<String, dynamic> toJson() {
+    return {
+      'year': year,
+      'month': month,
+      'initialBudget': initialBudget,
+      'transactions': transactions.map((tx) => tx.toJson()).toList(),
+    };
+  }
+
+  // Odtwarza miesięczny budżet z zapisanej Mapy (JSON)
+  factory MonthlyBudget.fromJson(Map<String, dynamic> json) {
+    return MonthlyBudget(
+      year: json['year'],
+      month: json['month'],
+      initialBudget: (json['initialBudget'] as num?)?.toDouble(),
+      transactions:
+          (json['transactions'] as List<dynamic>?)
+              ?.map((item) => BudgetTransaction.fromJson(item))
+              .toList() ??
+          [],
+    );
   }
 }

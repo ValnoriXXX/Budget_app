@@ -15,6 +15,10 @@ import '../sheets/transactions_history_sheet.dart';
 import '../widgets/empty_month_card.dart';
 import '../dialogs/set_budget_dialog.dart';
 
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 //Główna klasa widżetu
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -60,6 +64,38 @@ class _HomeScreenState extends State<HomeScreen> {
     return _budgets[key]!;
   }
 
+  @override
+  void initState() {
+    super.initState();
+    _loadBudgets(); // Wczytujemy zapisane dane przy uruchomieniu aplikacji
+  }
+
+  // Odczytuje zapisane budżety z pamięci telefonu
+  Future<void> _loadBudgets() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? budgetsJson = prefs.getString('saved_budgets');
+
+    if (budgetsJson != null) {
+      final Map<String, dynamic> decodedMap = jsonDecode(budgetsJson);
+      setState(() {
+        _budgets.clear();
+        decodedMap.forEach((key, value) {
+          _budgets[key] = MonthlyBudget.fromJson(value);
+        });
+      });
+    }
+  }
+
+  // Zapisuje całą mapę _budgets do pamięci telefonu jako tekst JSON
+  Future<void> _saveBudgets() async {
+    final prefs = await SharedPreferences.getInstance();
+    final Map<String, dynamic> encodedMap = {};
+    _budgets.forEach((key, budget) {
+      encodedMap[key] = budget.toJson();
+    });
+    await prefs.setString('saved_budgets', jsonEncode(encodedMap));
+  }
+
   //Funkcja cofająca o miesiąc
   void _previusMonth() {
     setState(() {
@@ -93,6 +129,13 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.pageBackground,
         scrolledUnderElevation: 0,
+        centerTitle: true, // Wymusza wyśrodkowanie na Androidzie i Windowsie (na iOS jest domyślne)
+        title: ClipRRect(
+          borderRadius: BorderRadius.circular(
+            10,
+          ), // Zaokrągla rogi kwadratowej grafiki
+          child: Image.asset('assets/icon/app_icon.png', height: 36, width: 36),
+        ),
       ),
       body: Column(
         children: [
@@ -363,6 +406,7 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() {
             _currentBudget.initialBudget = amount;
           });
+          _saveBudgets();
         },
       ),
     );
@@ -404,6 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
               setState(() {
                 _currentBudget.transactions.add(newTx);
               });
+              _saveBudgets();
               Navigator.pop(context);
             },
           ),
@@ -447,7 +492,10 @@ class _HomeScreenState extends State<HomeScreen> {
         filterCategory: category,
         // Funkcja zwrotna (callback): gdy usuniemy transakcję wewnątrz panelu,
         // ten pusty setState() zmusi ekran główny do odświeżenia wykresów i kwot
-        onTransactionsChanged: () => setState(() {}),
+        onTransactionsChanged: () {
+          setState(() {});
+          _saveBudgets(); // Zapisujemy stan po usunięciu wpisów
+        },
       ),
     );
   }
