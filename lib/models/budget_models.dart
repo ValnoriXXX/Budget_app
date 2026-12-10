@@ -36,11 +36,11 @@ enum SubCategory {
   subscriptions('Subskrypcje', MainCategory.expense, Color(0xFFF59E0B)),
   fuel('Paliwo', MainCategory.expense, Color(0xFFFBBF24)),
   love('Partner/Partnerka', MainCategory.expense, Color(0xFFFFD60A)),
-  presnt('Prezenty',MainCategory.expense, Color(0xFFC2410C)),
+  presnt('Prezenty', MainCategory.expense, Color(0xFFC2410C)),
   hobby('Hobby', MainCategory.expense, Color(0xFFC2410C)),
 
   //słabe wydatki
-  appTransport('Uber', MainCategory.expense, Color(0xFFEF4444)),
+  appTransport('Taxi', MainCategory.expense, Color(0xFFEF4444)),
   fines('Mandaty i kary', MainCategory.expense, Color(0xFF9F1239)),
   eatingOut('Jedzenie na mieście', MainCategory.expense, Color(0xFFB91C1C)),
   stimulants('Używki', MainCategory.expense, Color(0xFFBE123C)),
