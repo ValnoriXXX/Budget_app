@@ -51,12 +51,13 @@ class EmptyMonthCard extends StatelessWidget {
                 const Text(
                   'Zacznij od określenia kwoty, jaką dysponujesz w tym miesiącu.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.sub_text),
+                  style: TextStyle(color: AppColors.subText),
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.pageBackground,
+                    foregroundColor: AppColors.appBarText,
                   ),
                   onPressed: onAddBudget,
                   icon: const Icon(Icons.add),

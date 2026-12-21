@@ -75,14 +75,24 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     final String? budgetsJson = prefs.getString('saved_budgets');
 
-    if (budgetsJson != null) {
+    if (budgetsJson == null) return;
+
+    try {
       final Map<String, dynamic> decodedMap = jsonDecode(budgetsJson);
-      setState(() {
-        _budgets.clear();
-        decodedMap.forEach((key, value) {
-          _budgets[key] = MonthlyBudget.fromJson(value);
-        });
+      final Map<String, MonthlyBudget> loadedBudgets = {};
+
+      decodedMap.forEach((key, value) {
+        loadedBudgets[key] = MonthlyBudget.fromJson(value);
       });
+
+      if (!mounted) return;
+      setState(() {
+        _budgets
+          ..clear()
+          ..addAll(loadedBudgets);
+      });
+    } catch (e) {
+      debugPrint('Błąd odczytu zapisanych budżetów: $e');
     }
   }
 
@@ -97,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   //Funkcja cofająca o miesiąc
-  void _previusMonth() {
+  void _previousMonth() {
     setState(() {
       if (_selectedMonth == 1) {
         _selectedMonth = 12;
@@ -148,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
               //strzałka w lewo
               children: [
                 IconButton(
-                  onPressed: _previusMonth,
+                  onPressed: _previousMonth,
                   icon: const Icon(
                     Icons.chevron_left,
                     size: 32,
@@ -178,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           //Reszta ekranu pod paskiem
           Expanded(
-            child: !budget.isdBudgetSet
+            child: !budget.isBudgetSet
                 ? EmptyMonthCard(
                     monthName: _monthNames[_selectedMonth - 1],
                     year: _selectedYear,
@@ -243,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
-                color: AppColors.sub_text,
+                color: AppColors.subText,
               ),
               text: 'Dostępne środki: ',
               children: [
@@ -349,7 +359,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: OutlinedButton.styleFrom(
                     backgroundColor: AppColors.primaryButton,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    side: const BorderSide(color: AppColors.sub_text),
+                    side: const BorderSide(color: AppColors.subText),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -367,7 +377,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: OutlinedButton.styleFrom(
                     backgroundColor: AppColors.primaryButton,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    side: const BorderSide(color: AppColors.sub_text),
+                    side: const BorderSide(color: AppColors.subText),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -435,15 +445,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: AddTransactionForm(
             availableFunds: _currentBudget.freeFunds,
-            onSave: (title, price, category) {
-              //obiekt nowej transakcji
+           onSave: (title, price, category) {
+              final now = DateTime.now();
+              final txDate =
+                  (_selectedYear == now.year && _selectedMonth == now.month)
+                      ? now
+                      : DateTime(_selectedYear, _selectedMonth, 1);
+
               final newTx = BudgetTransaction(
-                id: DateTime.now()
-                    .toString(), //unikalne Id to dokładna data transakcji
+                id: DateTime.now().toString(),
                 title: title,
                 price: price,
                 subCategory: category,
-                date: DateTime.now(),
+                date: txDate,
               );
               setState(() {
                 _currentBudget.transactions.add(newTx);

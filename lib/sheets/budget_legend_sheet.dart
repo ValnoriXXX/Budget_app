@@ -44,6 +44,32 @@ class BudgetLegendSheet extends StatelessWidget {
     );
   }
 
+  Widget _buildSubCategoryLegend() {
+    final entries = budget.subCategoryTotals.entries.toList();
+    if (entries.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Text(
+          'Brak transakcji w tym miesiącu.',
+          style: TextStyle(color: AppColors.subText),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (int i = 0; i < entries.length; i++) ...[
+          _buildLegendsRow(
+            entries[i].key.label,
+            entries[i].value,
+            entries[i].key.color,
+          ),
+          if (i < entries.length - 1) const Divider(height: 24),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -96,20 +122,7 @@ class BudgetLegendSheet extends StatelessWidget {
                           ),
                         ],
                       )
-                    : Column(
-                        children: budget.subCategoryTotals.entries.map((entry) {
-                          return Column(
-                            children: [
-                              _buildLegendsRow(
-                                entry.key.label,
-                                entry.value,
-                                entry.key.color,
-                              ),
-                              const Divider(height: 24),
-                            ],
-                          );
-                        }).toList(),
-                      ),
+                    : _buildSubCategoryLegend(),
               ),
             ),
           ],

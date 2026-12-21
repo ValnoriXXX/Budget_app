@@ -1,6 +1,7 @@
-import 'screens/home_screen.dart';
-
 import 'package:flutter/material.dart';
+
+import 'screens/home_screen.dart';
+import 'theme/app_colors.dart';
 
 void main() {
   runApp(const BudgetApp());
@@ -15,8 +16,15 @@ class BudgetApp extends StatelessWidget {
       title: 'Budżet Domowy',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 55, 55, 58),
+        colorScheme: const ColorScheme.dark(
+          primary: AppColors.appBarText,
+          onPrimary: Colors.black,
+          surface: AppColors.monthBar,
+        ),
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: AppColors.appBarText,
+          selectionColor: AppColors.appBarText.withValues(alpha: 0.3),
+          selectionHandleColor: AppColors.appBarText,
         ),
         useMaterial3: true,
       ),

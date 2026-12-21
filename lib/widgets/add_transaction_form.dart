@@ -5,8 +5,7 @@ import '../models/budget_models.dart';
 
 class AddTransactionForm extends StatefulWidget {
   final double availableFunds;
-  final Function(String, double, SubCategory)
-  onSave; //funkcja ktora przekaze zebrane dane do glownego ekranu
+  final void Function(String, double, SubCategory) onSave; //funkcja ktora przekaze zebrane dane do glownego ekranu
   const AddTransactionForm({
     super.key,
     required this.availableFunds,
@@ -23,6 +22,13 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   SubCategory?
   _selectedCategory; //na poczatku kategoria nie jest wybrana wiec jest null
   String? _errorMessage;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _priceController.dispose();
+    super.dispose();
+  }
 
   // Panel do wyboru kategorii z wyszukiwarką
   void _showCategoryPicker() {
@@ -72,14 +78,13 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
                       // Pole wyszukiwarki na samej górze
                       TextField(
-                        autofocus: true, // Automatycznie otwiera klawiaturę
                         style: const TextStyle(color: AppColors.appBarText),
                         decoration: const InputDecoration(
                           hintText: 'Wyszukaj kategorię...',
-                          hintStyle: TextStyle(color: AppColors.sub_text),
+                          hintStyle: TextStyle(color: AppColors.subText),
                           prefixIcon: Icon(
                             Icons.search,
-                            color: AppColors.sub_text,
+                            color: AppColors.subText,
                           ),
                           border: OutlineInputBorder(),
                           enabledBorder: OutlineInputBorder(
@@ -102,32 +107,38 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
                       // Wygenerowana, przefiltrowana lista wyników
                       Expanded(
-                        child: ListView.builder(
-                          controller: scrollController,
-                          itemCount: filteredCategories.length,
-                          itemBuilder: (context, index) {
-                            final category = filteredCategories[index];
-                            return ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: category.color,
-                                radius: 8,
-                              ),
-                              title: Text(
-                                category.label,
-                                style: const TextStyle(
-                                  color: AppColors.appBarText,
+                        child: filteredCategories.isEmpty
+                            ? const Center(
+                                child: Text(
+                                  'Nie znaleziono kategorii.',
+                                  style: TextStyle(color: AppColors.subText),
                                 ),
+                              )
+                            : ListView.builder(
+                                controller: scrollController,
+                                itemCount: filteredCategories.length,
+                                itemBuilder: (context, index) {
+                                  final category = filteredCategories[index];
+                                  return ListTile(
+                                    leading: CircleAvatar(
+                                      backgroundColor: category.color,
+                                      radius: 8,
+                                    ),
+                                    title: Text(
+                                      category.label,
+                                      style: const TextStyle(
+                                        color: AppColors.appBarText,
+                                      ),
+                                    ),
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedCategory = category;
+                                      });
+                                      Navigator.pop(context);
+                                    },
+                                  );
+                                },
                               ),
-                              onTap: () {
-                                // Główny setState formularza, by zapisać wybór
-                                setState(() {
-                                  _selectedCategory = category;
-                                });
-                                Navigator.pop(context); // Zamknięcie panelu
-                              },
-                            );
-                          },
-                        ),
                       ),
                     ],
                   ),
@@ -140,29 +151,45 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     );
   }
 
-  void _submitData() {
-    final title = _titleController.text;
-    final priceText = _priceController.text.replaceAll(',', '.');
+ void _submitData() {
+    final title = _titleController.text.trim();
+    final priceText = _priceController.text.trim().replaceAll(',', '.');
     final price = double.tryParse(priceText);
+
+    if (title.isEmpty) {
+      setState(() {
+        _errorMessage = 'Wpisz opis transakcji.';
+      });
+      return;
+    }
+
+    if (price == null || !price.isFinite || price <= 0) {
+      setState(() {
+        _errorMessage = 'Wpisz poprawną kwotę większą od 0.';
+      });
+      return;
+    }
+
+    if (_selectedCategory == null) {
+      setState(() {
+        _errorMessage = 'Wybierz kategorię transakcji.';
+      });
+      return;
+    }
+
+    final priceInGrosze = (price * 100).round();
+    final availableInGrosze = (widget.availableFunds * 100).round();
+
+    if (priceInGrosze > availableInGrosze) {
+      setState(() {
+        _errorMessage = 'Brak wolnych środków na koncie.';
+      });
+      return;
+    }
 
     setState(() {
       _errorMessage = null;
     });
-
-    if (title.isEmpty ||
-        price == null ||
-        price <= 0 ||
-        _selectedCategory == null) {
-      return;
-    }
-
-    if (price > widget.availableFunds) {
-      setState(() {
-        _errorMessage = 'Brak wolnych środków na koncie';
-      });
-      return;
-    }
-    //jesli wszystko jest poprawnie wysyłamy dane w góre(do HomeScreen)
     widget.onSave(title, price, _selectedCategory!);
   }
 
@@ -201,7 +228,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           style: const TextStyle(color: AppColors.appBarText),
           decoration: const InputDecoration(
             labelText: 'Krótki opis transakcji',
-            labelStyle: TextStyle(color: AppColors.sub_text),
+            labelStyle: TextStyle(color: AppColors.subText),
             floatingLabelStyle: TextStyle(color: AppColors.appBarText),
             border: OutlineInputBorder(),
             enabledBorder: OutlineInputBorder(
@@ -221,7 +248,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(
             labelText: 'Kwota (zł)',
-            labelStyle: TextStyle(color: AppColors.sub_text),
+            labelStyle: TextStyle(color: AppColors.subText),
             floatingLabelStyle: TextStyle(color: AppColors.appBarText),
             border: OutlineInputBorder(),
             suffixText: 'PLN',
@@ -243,7 +270,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           child: InputDecorator(
             decoration: const InputDecoration(
               labelText: 'Wybierz kategorię transakcji',
-              labelStyle: TextStyle(color: AppColors.sub_text),
+              labelStyle: TextStyle(color: AppColors.subText),
               floatingLabelStyle: TextStyle(color: AppColors.appBarText),
               border: OutlineInputBorder(),
               enabledBorder: OutlineInputBorder(
@@ -257,7 +284,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                 if (_selectedCategory == null)
                   const Text(
                     'Kliknij, by wyszukać...',
-                    style: TextStyle(color: AppColors.sub_text),
+                    style: TextStyle(color: AppColors.subText),
                   )
                 else
                   Row(
@@ -275,7 +302,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                   ),
                 const Icon(
                   Icons.arrow_forward_ios,
-                  color: AppColors.sub_text,
+                  color: AppColors.subText,
                   size: 16,
                 ),
               ],

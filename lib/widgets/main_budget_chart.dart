@@ -9,62 +9,59 @@ class MainBudgetChart extends StatelessWidget {
 
   const MainBudgetChart({super.key, required this.budget});
 
-  //Funkcja rysująca lewy wykres
+  PieChartSectionData _buildSection({
+    required double value,
+    required Color color,
+    required double total,
+  }) {
+    final percentage = (value / total) * 100;
+    final title = (percentage > 0 && percentage < 1)
+        ? '<1%'
+        : '${percentage.toStringAsFixed(0)}%';
+
+    return PieChartSectionData(
+      value: value,
+      color: color,
+      radius: 50,
+      title: title,
+      titleStyle: const TextStyle(
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final total = budget.initialBudget;
+    if (total == null || total <= 0) {
+      return const SizedBox(height: 220);
+    }
+
     return SizedBox(
-      height:
-          220, //ograniczamy wysokosc by zysk nie rozjechal sie na caly ekran
+      height: 220,
       child: PieChart(
         PieChartData(
-          //glowne ustawienia wykresu
-          sectionsSpace: 4, //niewielki pusty odstep miedzy wycinkami
-          centerSpaceRadius: 40, //Dziura w śroku koła (wykres pierścieniowy)
+          sectionsSpace: 4,
+          centerSpaceRadius: 40,
           sections: [
-            //wolne srodki
-            if (budget.freeFunds >
-                0) //wykres nie probuje rysowac pustych kawalkow
-              PieChartSectionData(
+            if (budget.freeFunds > 0)
+              _buildSection(
                 value: budget.freeFunds,
                 color: AppColors.freeFunds,
-                radius: 50, //grubosc pierscienia
-                // Obliczamy procent: (Wartość / Cały budżet) * 100
-                title:
-                    '${(budget.freeFunds / budget.initialBudget! * 100).toStringAsFixed(0)}%', //usuwamy miejsca po przecinku z obliczeń
-                titleStyle: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+                total: total,
               ),
-            //wydane srodki
-            if (budget.totalExpenses >
-                0) //wykres nie probuje rysowac pustych kawalkow
-              PieChartSectionData(
+            if (budget.totalExpenses > 0)
+              _buildSection(
                 value: budget.totalExpenses,
                 color: AppColors.expense,
-                radius: 50, //grubosc pierscienia
-                // Obliczamy procent: (Wartość / Cały budżet) * 100
-                title:
-                    '${(budget.totalExpenses / budget.initialBudget! * 100).toStringAsFixed(0)}%', //usuwamy miejsca po przecinku z obliczeń
-                titleStyle: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+                total: total,
               ),
-            //zainwestowane srodki
-            if (budget.totalInvestments >
-                0) //wykres nie probuje rysowac pustych kawalkow
-              PieChartSectionData(
+            if (budget.totalInvestments > 0)
+              _buildSection(
                 value: budget.totalInvestments,
                 color: AppColors.investment,
-                radius: 50, //grubosc pierscienia
-                // Obliczamy procent: (Wartość / Cały budżet) * 100
-                title:
-                    '${(budget.totalInvestments / budget.initialBudget! * 100).toStringAsFixed(0)}%', //usuwamy miejsca po przecinku z obliczeń
-                titleStyle: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+                total: total,
               ),
           ],
         ),
