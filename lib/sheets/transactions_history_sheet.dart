@@ -27,11 +27,12 @@ class _TransactionsHistorySheetState extends State<TransactionsHistorySheet> {
   @override
   Widget build(BuildContext context) {
     // Wyciągamy z budżetu wszystkie transakcje lub tylko pasujące do klikniętej kategorii
-    final transactions = widget.filterCategory == null
-        ? widget.budget.transactions
-        : widget.budget.transactions
-              .where((tx) => tx.subCategory == widget.filterCategory)
-              .toList();
+    final transactions = (widget.filterCategory == null
+            ? widget.budget.transactions
+            : widget.budget.transactions
+                .where((tx) => tx.subCategory == widget.filterCategory))
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
 
     // DraggableScrollableSheet pozwala płynnie przewijać długą listę wewnątrz panelu
     return DraggableScrollableSheet(
@@ -93,15 +94,19 @@ class _TransactionsHistorySheetState extends State<TransactionsHistorySheet> {
                           widget.filterCategory == null
                               ? 'Brak wpisów w tym miesiącu.'
                               : 'Brak transakcji.',
-                          style: const TextStyle(color: AppColors.sub_text),
+                          style: const TextStyle(color: AppColors.subText),
                         ),
                       )
-                    : ListView(
-                        controller: scrollController, // Podpinamy przewijanie
-                        children: transactions.reversed.map((tx) {
+                    : ListView.builder(
+                        controller: scrollController,
+                        itemCount: transactions.length,
+                        itemBuilder: (context, index) {
+                          final tx = transactions[index];
                           final isSelected = _selectedTransaction.contains(
                             tx.id,
                           );
+                          final formattedDate =
+                              '${tx.date.day.toString().padLeft(2, '0')}.${tx.date.month.toString().padLeft(2, '0')}.${tx.date.year}';
                           return Card(
                             color: isSelected
                                 ? AppColors.expense.withValues(alpha: 0.15)
@@ -140,9 +145,9 @@ class _TransactionsHistorySheetState extends State<TransactionsHistorySheet> {
                                 ),
                               ),
                               subtitle: Text(
-                                '${tx.date.day}.${tx.date.month}.${tx.date.year}',
+                                formattedDate,
                                 style: const TextStyle(
-                                  color: AppColors.sub_text,
+                                  color: AppColors.subText,
                                 ),
                               ),
                               trailing: isSelected
@@ -160,7 +165,7 @@ class _TransactionsHistorySheetState extends State<TransactionsHistorySheet> {
                                     ),
                             ),
                           );
-                        }).toList(),
+                        },
                       ),
               ),
 

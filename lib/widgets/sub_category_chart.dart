@@ -6,7 +6,7 @@ import '../models/budget_models.dart';
 
 class SubCategoryChart extends StatefulWidget {
   final MonthlyBudget budget;
-  final Function(SubCategory) onCategorySelected;
+  final void Function(SubCategory) onCategorySelected;
 
   const SubCategoryChart({
     super.key,
@@ -26,8 +26,9 @@ class _SubCategoryChartState extends State<SubCategoryChart> {
   @override
   Widget build(BuildContext context) {
     final totals = widget.budget.subCategoryTotals;
+    final totalSpent = widget.budget.totalExpenses + widget.budget.totalInvestments;
 
-    if (totals.isEmpty) {
+    if (totals.isEmpty || totalSpent <= 0) {
       return const SizedBox(
         height: 220,
         child: Center(
@@ -38,9 +39,6 @@ class _SubCategoryChartState extends State<SubCategoryChart> {
         ),
       );
     }
-
-    final totalSpent =
-        widget.budget.totalExpenses + widget.budget.totalInvestments;
 
     return SizedBox(
       height: 220,

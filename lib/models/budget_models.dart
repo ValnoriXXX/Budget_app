@@ -37,7 +37,7 @@ enum SubCategory {
   fuel('Paliwo', MainCategory.expense, Color(0xFFFBBF24)),
   love('Partner/Partnerka', MainCategory.expense, Color(0xFFFFD60A)),
   presnt('Prezenty', MainCategory.expense, Color(0xFFC2410C)),
-  hobby('Hobby', MainCategory.expense, Color(0xFFC2410C)),
+  hobby('Hobby', MainCategory.expense,Color(0xFFFB923C)),
 
   //słabe wydatki
   appTransport('Taxi', MainCategory.expense, Color(0xFFEF4444)),
@@ -112,7 +112,6 @@ class MonthlyBudget {
   initialBudget; //mozna zmienic w dowolnym momencie. ? oznacza ze moze byc null
   final List<BudgetTransaction>
   transactions; //lista z naszymi transakcjami z danego miesiąca
-  double? points;
 
   MonthlyBudget({
     required this.year,
@@ -124,7 +123,7 @@ class MonthlyBudget {
            []; //jesli lista jest pusta(null) to wstawiamy pustą listę
 
   //czy budzet nie jest pusty i czy jest > 0
-  bool get isdBudgetSet => initialBudget != null && initialBudget! > 0;
+  bool get isBudgetSet => initialBudget != null && initialBudget! > 0;
 
   //Suma wszystkich wydatków (lewy wykres)
   double get totalExpenses {
@@ -152,12 +151,12 @@ class MonthlyBudget {
   double get freeFunds {
     if (initialBudget == null) return 0.0;
 
-    final remaning =
+    final remaining =
         initialBudget! -
         totalExpenses -
         totalInvestments; //! przy zmiennej oznacza ze na pewno nie jest null
-    return remaning > 0
-        ? remaning
+    return remaining > 0
+        ? remaining
         : 0.0; //jesli przekroczylismy budzet to zwracamy 0
   }
 

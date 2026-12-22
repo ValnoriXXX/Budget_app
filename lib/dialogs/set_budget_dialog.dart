@@ -10,7 +10,7 @@ class SetBudgetDialog extends StatefulWidget {
   // Minimalna kwota wynikająca z już dodanych wydatków i inwestycji
   final double minRequiredBudget;
   // Przekazuje poprawną kwotę z powrotem do ekranu głównego
-  final Function(double) onSave;
+  final void Function(double) onSave;
 
   const SetBudgetDialog({
     super.key,
@@ -65,7 +65,7 @@ class _SetBudgetDialogState extends State<SetBudgetDialog> {
             autofocus: true, //od razu po otwarciu okna wysun klawiature
             decoration: const InputDecoration(
               labelText: 'Wielkość budżetu',
-              labelStyle: TextStyle(color: AppColors.sub_text),
+              labelStyle: TextStyle(color: AppColors.subText),
               floatingLabelStyle: TextStyle(color: Colors.white),
               border: OutlineInputBorder(),
               suffixText: 'PLN', //staly dopisek na koncu pola
@@ -101,27 +101,37 @@ class _SetBudgetDialogState extends State<SetBudgetDialog> {
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.primaryButton,
+            foregroundColor: AppColors.appBarText,
           ),
           //co sie dzieje po kliknięciu zapisz
           onPressed: () {
-            final input = _controller.text.replaceAll(
-              ',',
-              '.',
-            ); //podmienia przecinek na programistyczna kropke by uniknac bledów
-            final amount = double.tryParse(input); //zamieniamy tekst na liczbe double(jesli ktos wpisze np 'abc' to null wiec apka nie pozwoli go zapisac)
+            final input = _controller.text.trim().replaceAll(',', '.');
+            final amount = double.tryParse(input);
 
-            if (amount != null && amount > 0) {
-              if (amount < widget.minRequiredBudget) {
-                setState(() {
-                  _errorMessage =
-                      'Budżet musi wynosić minimum ${widget.minRequiredBudget.toStringAsFixed(2)} PLN';
-                });
-                return;
-              }
-
-              widget.onSave(amount);
-              Navigator.pop(context);
+            if (amount == null || !amount.isFinite || amount <= 0) {
+              setState(() {
+                _errorMessage = 'Wpisz poprawną kwotę większą od 0.';
+              });
+              return;
             }
+
+            //usuwa blad arytmetyki liczb zmiennoprzecinkowych
+            final amountInGrosze = (amount * 100).round();
+            final minInGrosze = (widget.minRequiredBudget * 100).round();
+
+            if (amountInGrosze < minInGrosze) {
+              setState(() {
+                _errorMessage =
+                    'Budżet musi wynosić minimum ${widget.minRequiredBudget.toStringAsFixed(2)} PLN';
+              });
+              return;
+            }
+
+            setState(() {
+              _errorMessage = null;
+            });
+            widget.onSave(amount);
+            Navigator.pop(context);
           },
           child: const Text('Zapisz'),
         ),
